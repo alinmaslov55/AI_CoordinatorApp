@@ -1,0 +1,42 @@
+{
+  "coordinator": {
+    "listen_host": "0.0.0.0",
+    "listen_port": 8080,
+    "queue_capacity": 128,
+    "worker_threads": 4,
+    "fanout_threads": 6,
+    "default_strategy": "round_robin"
+  },
+  "models": [
+    {
+      "name": "node_fast",
+      "adapter_type": "openai",
+      "host": "127.0.0.1",
+      "port": 9001,
+      "priority": 1,
+      "connect_timeout_ms": 500,
+      "io_timeout_ms": 2000,
+      "enabled": true
+    },
+    {
+      "name": "node_accurate",
+      "adapter_type": "delimited_text",
+      "host": "127.0.0.1",
+      "port": 9002,
+      "priority": 2,
+      "connect_timeout_ms": 500,
+      "io_timeout_ms": 2500,
+      "enabled": true
+    },
+    {
+      "name": "node_backup",
+      "adapter_type": "compact_json",
+      "host": "127.0.0.1",
+      "port": 9003,
+      "priority": 3,
+      "connect_timeout_ms": 500,
+      "io_timeout_ms": 2000,
+      "enabled": true
+    }
+  ]
+}
