@@ -69,11 +69,36 @@ target_compile_definitions(asio_standalone INTERFACE
 target_link_libraries(asio_standalone INTERFACE Threads::Threads)
 
 # ------------------------------------------------------------------------------
-# Modulele proiectului (vor fi populate în Fazele 1–6)
+# Modulele proiectului
 # ------------------------------------------------------------------------------
-# Directorul comun de headere pentru target-urile interne
 add_library(project_headers INTERFACE)
 target_include_directories(project_headers INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/include")
+
+# Modul Faza 1: Core
+file(GLOB_RECURSE AI_CORE_SOURCES CONFIGURE_DEPENDS
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/core/*.cpp"
+)
+add_library(ai_core STATIC ${AI_CORE_SOURCES})
+target_link_libraries(ai_core
+    PUBLIC
+        project_headers
+        nlohmann_json::nlohmann_json
+    PRIVATE
+        project_options
+)
+
+# Modul Faza 1: Network (TCP framing & client)
+file(GLOB_RECURSE AI_NETWORK_SOURCES CONFIGURE_DEPENDS
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/network/*.cpp"
+)
+add_library(ai_network STATIC ${AI_NETWORK_SOURCES})
+target_link_libraries(ai_network
+    PUBLIC
+        project_headers
+        asio_standalone
+    PRIVATE
+        project_options
+)
 
 # ------------------------------------------------------------------------------
 # Testare (CTest + GoogleTest)
@@ -90,3 +115,12 @@ target_link_libraries(test_sanity PRIVATE
     GTest::gtest_main
 )
 gtest_discover_tests(test_sanity)
+
+add_executable(test_framing tests/test_framing.cpp)
+target_link_libraries(test_framing PRIVATE
+    project_options
+    ai_core
+    ai_network
+    GTest::gtest_main
+)
+gtest_discover_tests(test_framing)
