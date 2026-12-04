@@ -35,7 +35,7 @@ struct AIResponse {
     std::string error;
 };
 
-struct ModelMetaData {
+struct ModelMetadata {
     std::string name;
     std::string adapter_type;
     std::string endpoint;

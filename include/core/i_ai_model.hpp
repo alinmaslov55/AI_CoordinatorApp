@@ -12,7 +12,7 @@ public:
     [[nodiscard]]
     virtual AIResponse generate(const AIRequest& request) = 0;
     [[nodiscard]]
-    virtual ModelMetaData metadata() const = 0;
+    virtual ModelMetadata metadata() const = 0;
 };
 
 } // namespace ai_coord::core
