@@ -100,6 +100,39 @@ target_link_libraries(ai_network
         project_options
 )
 
+# Modul Faza 2: Adaptoare modele AI (Adapter pattern)
+file(GLOB_RECURSE AI_ADAPTERS_SOURCES CONFIGURE_DEPENDS
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/adapters/*.cpp"
+)
+add_library(ai_adapters STATIC ${AI_ADAPTERS_SOURCES})
+target_link_libraries(ai_adapters
+    PUBLIC
+        ai_core
+        ai_network
+    PRIVATE
+        project_options
+)
+
+# Modul Faza 2: Bibliotecă și executabil pentru nodurile de procesare AI
+add_library(worker_node_lib STATIC
+    src/worker_node/worker_server.cpp
+)
+target_include_directories(worker_node_lib PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src/worker_node")
+target_link_libraries(worker_node_lib
+    PUBLIC
+        project_headers
+        ai_network
+        nlohmann_json::nlohmann_json
+    PRIVATE
+        project_options
+)
+
+add_executable(worker_node src/worker_node/main.cpp)
+target_link_libraries(worker_node PRIVATE
+    project_options
+    worker_node_lib
+)
+
 # ------------------------------------------------------------------------------
 # Testare (CTest + GoogleTest)
 # ------------------------------------------------------------------------------
@@ -124,3 +157,12 @@ target_link_libraries(test_framing PRIVATE
     GTest::gtest_main
 )
 gtest_discover_tests(test_framing)
+
+add_executable(test_adapters tests/test_adapters.cpp)
+target_link_libraries(test_adapters PRIVATE
+    project_options
+    ai_adapters
+    worker_node_lib
+    GTest::gtest_main
+)
+gtest_discover_tests(test_adapters)
