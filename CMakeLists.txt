@@ -173,6 +173,21 @@ target_link_libraries(ai_concurrency
         project_options
 )
 
+# Modul Faza 5: Orchestrare (Strategy + Facade)
+add_library(ai_orchestration STATIC
+    src/patterns/routing_strategy.cpp
+    src/patterns/coordinator_facade.cpp
+)
+target_link_libraries(ai_orchestration
+    PUBLIC
+        ai_core
+        ai_concurrency
+        ai_patterns
+        ai_metaprogramming
+    PRIVATE
+        project_options
+)
+
 # Auto-înregistrare built-in adapters ca OBJECT library (evită static archive stripping)
 add_library(ai_builtin_adapters_obj OBJECT
     src/adapters/register_builtin_adapters.cpp
@@ -240,3 +255,11 @@ target_link_libraries(test_concurrency PRIVATE
     GTest::gtest_main
 )
 gtest_discover_tests(test_concurrency)
+
+add_executable(test_patterns tests/test_patterns.cpp)
+target_link_libraries(test_patterns PRIVATE
+    project_options
+    ai_orchestration
+    GTest::gtest_main
+)
+gtest_discover_tests(test_patterns)
