@@ -161,6 +161,18 @@ target_link_libraries(ai_metaprogramming
         project_options
 )
 
+# Modul Faza 4: Concurrency (ThreadSafeQueue, ThreadPool, AsyncFanOut)
+add_library(ai_concurrency STATIC
+    src/concurrency/thread_pool.cpp
+)
+target_link_libraries(ai_concurrency
+    PUBLIC
+        project_headers
+        Threads::Threads
+    PRIVATE
+        project_options
+)
+
 # Auto-înregistrare built-in adapters ca OBJECT library (evită static archive stripping)
 add_library(ai_builtin_adapters_obj OBJECT
     src/adapters/register_builtin_adapters.cpp
@@ -220,3 +232,11 @@ target_link_libraries(test_metaprogramming PRIVATE
     GTest::gtest_main
 )
 gtest_discover_tests(test_metaprogramming)
+
+add_executable(test_concurrency tests/test_concurrency.cpp)
+target_link_libraries(test_concurrency PRIVATE
+    project_options
+    ai_concurrency
+    GTest::gtest_main
+)
+gtest_discover_tests(test_concurrency)
