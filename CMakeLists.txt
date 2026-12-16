@@ -104,6 +104,9 @@ target_link_libraries(ai_network
 file(GLOB_RECURSE AI_ADAPTERS_SOURCES CONFIGURE_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/src/adapters/*.cpp"
 )
+list(REMOVE_ITEM AI_ADAPTERS_SOURCES
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/adapters/register_builtin_adapters.cpp"
+)
 add_library(ai_adapters STATIC ${AI_ADAPTERS_SOURCES})
 target_link_libraries(ai_adapters
     PUBLIC
@@ -131,6 +134,48 @@ add_executable(worker_node src/worker_node/main.cpp)
 target_link_libraries(worker_node PRIVATE
     project_options
     worker_node_lib
+)
+
+# Modul Faza 3: Patterns (Observer / MetricsCollector; în Faza 5 adăugăm Strategy & Facade)
+file(GLOB_RECURSE AI_PATTERNS_SOURCES CONFIGURE_DEPENDS
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/patterns/*.cpp"
+)
+add_library(ai_patterns STATIC ${AI_PATTERNS_SOURCES})
+target_link_libraries(ai_patterns
+    PUBLIC
+        ai_core
+    PRIVATE
+        project_options
+)
+
+# Modul Faza 3: Metaprogramare (AdapterRegistry + MonitoringProxy)
+file(GLOB_RECURSE AI_METAPROGRAMMING_SOURCES CONFIGURE_DEPENDS
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/metaprogramming/*.cpp"
+)
+add_library(ai_metaprogramming STATIC ${AI_METAPROGRAMMING_SOURCES})
+target_link_libraries(ai_metaprogramming
+    PUBLIC
+        ai_core
+        ai_patterns
+    PRIVATE
+        project_options
+)
+
+# Auto-înregistrare built-in adapters ca OBJECT library (evită static archive stripping)
+add_library(ai_builtin_adapters_obj OBJECT
+    src/adapters/register_builtin_adapters.cpp
+)
+target_link_libraries(ai_builtin_adapters_obj PRIVATE
+    project_options
+    ai_adapters
+    ai_metaprogramming
+)
+
+add_library(ai_builtin_adapters INTERFACE)
+target_sources(ai_builtin_adapters INTERFACE $<TARGET_OBJECTS:ai_builtin_adapters_obj>)
+target_link_libraries(ai_builtin_adapters INTERFACE
+    ai_adapters
+    ai_metaprogramming
 )
 
 # ------------------------------------------------------------------------------
@@ -166,3 +211,12 @@ target_link_libraries(test_adapters PRIVATE
     GTest::gtest_main
 )
 gtest_discover_tests(test_adapters)
+
+add_executable(test_metaprogramming tests/test_metaprogramming.cpp)
+target_link_libraries(test_metaprogramming PRIVATE
+    project_options
+    ai_builtin_adapters
+    worker_node_lib
+    GTest::gtest_main
+)
+gtest_discover_tests(test_metaprogramming)
